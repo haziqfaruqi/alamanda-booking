@@ -22,6 +22,19 @@ A Laravel-based houseboat booking system for Tasik Kenyir. Features include user
 - MySQL/MariaDB
 - Laravel 10
 
+## Connect Google Calendar
+
+1. Enable the Google Calendar API in Google Cloud. Configure the OAuth consent screen and create a **Web application** OAuth client.
+2. Register your application's exact callback URL, ending in `/admin/google-calendar/callback`, under **Authorized redirect URIs**. For local testing with `php artisan serve`, use `http://localhost:8000/admin/google-calendar/callback` and open Alamanda on `localhost:8000` so the callback can use the same session.
+3. Run `php artisan migrate`, then set `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`, and `GOOGLE_CALENDAR_REDIRECT_URI` in `.env`. Run `php artisan config:clear` and `php artisan route:clear`. If your deployment uses config and route caches, rebuild them afterward.
+4. Sign in as an Alamanda admin and open **Dashboard**. In the **Google Calendar** panel at the top of the page, click **Connect Google Calendar**. The button appears once all three OAuth settings are set. Grant event and calendar-list permissions, choose the booking calendar, and save.
+
+Choose the same calendar used by the service account to keep existing booking events and availability blocks in sync. Until an admin saves an OAuth connection, the app uses its configured service account. To renew access, use **Reconnect Google Calendar**.
+
+If PHP points to a missing CA certificate bundle, set `GOOGLE_CALENDAR_CA_BUNDLE` to the absolute path of a trusted CA bundle and clear the config cache. On Windows, use forward slashes in the path.
+
+An external OAuth app in Google's **Testing** status requires the connecting account to be a test user and generally issues refresh tokens that expire after seven days. See [Google's OAuth token expiration rules](https://developers.google.com/identity/protocols/oauth2#expiration).
+
 ## Installation Steps
 
 ### 1. Clone the Repository

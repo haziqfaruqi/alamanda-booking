@@ -94,6 +94,10 @@
             </div>
         </div>
 
+        @can('manage-google-calendar')
+            @include('admin.google-calendar-connection')
+        @endcan
+
         <div class="row g-3 mb-4">
             <div class="col-md-3">
                 <div class="card p-3">

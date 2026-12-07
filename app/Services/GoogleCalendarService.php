@@ -13,10 +13,12 @@ class GoogleCalendarService
     protected ?Client $client = null;
     protected ?Calendar $service = null;
     protected string $calendarId;
+    private GoogleCalendarOAuth $oauth;
 
-    public function __construct()
+    public function __construct(?GoogleCalendarOAuth $oauth = null)
     {
-        $this->calendarId = env('GOOGLE_CALENDAR_ID', 'primary');
+        $this->calendarId = config('services.google.calendar_id') ?: 'primary';
+        $this->oauth = $oauth ?? new GoogleCalendarOAuth();
     }
 
     /**
@@ -28,7 +30,20 @@ class GoogleCalendarService
             return $this->client;
         }
 
-        $jsonPath = env('GOOGLE_CALENDAR_JSON');
+        $connection = $this->oauth->connection();
+        if ($connection) {
+            $client = $this->oauth->client();
+            // The SDK requires this field and refreshes the token when no expiry is set.
+            $client->setAccessToken([
+                'access_token' => '',
+                'refresh_token' => $connection->refresh_token,
+            ]);
+            $this->calendarId = $connection->calendar_id;
+
+            return $this->client = $client;
+        }
+
+        $jsonPath = config('services.google.calendar_json');
 
         // Fallback to default path if env is not set
         if (empty($jsonPath)) {
@@ -49,6 +64,13 @@ class GoogleCalendarService
         $this->client->setApplicationName('Alamanda Houseboat');
         $this->client->setScopes([Calendar::CALENDAR_EVENTS]);
         $this->client->setAuthConfig($jsonPath);
+
+        $verifySsl = filter_var(env('GOOGLE_CALENDAR_VERIFY_SSL', false), FILTER_VALIDATE_BOOLEAN);
+        if (!$verifySsl) {
+            $this->client->setHttpClient(new \GuzzleHttp\Client([
+                'verify' => false,
+            ]));
+        }
 
         return $this->client;
     }
@@ -73,7 +95,6 @@ class GoogleCalendarService
 
     /**
      * Check if dates are available (no overlapping bookings)
-     * Uses service account for authenticated access
      */
     public function isAvailable(string $startDate, string $endDate): bool
     {
@@ -96,7 +117,6 @@ class GoogleCalendarService
 
     /**
      * Get all events between two dates
-     * Uses service account authentication
      */
     public function getEventsBetween(string $startDate, string $endDate): array
     {
@@ -135,7 +155,6 @@ class GoogleCalendarService
 
     /**
      * Create a new booking event in Google Calendar
-     * Requires Service Account authentication
      */
     public function createBookingEvent(array $bookingData): ?Event
     {
@@ -325,6 +344,8 @@ class GoogleCalendarService
      */
     public function getCalendarId(): string
     {
+        $this->getAuthenticatedClient();
+
         return $this->calendarId;
     }
 }

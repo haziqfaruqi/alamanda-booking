@@ -43,6 +43,8 @@ class ToyyibPayService
      */
     public function createBill(array $paymentData): array
     {
+        $verifySsl = filter_var(env('TOYYIBPAY_VERIFY_SSL', false), FILTER_VALIDATE_BOOLEAN);
+
         $params = [
             'userSecretKey' => $this->secretKey,
             'categoryCode' => $this->categoryCode,
@@ -72,9 +74,12 @@ class ToyyibPayService
         Log::info('ToyyibPay API Request', [
             'url' => $this->baseUrl . '/index.php/api/createBill',
             'params' => $params,
+            'verify_ssl' => $verifySsl,
         ]);
 
-        $response = Http::asForm()->post($this->baseUrl . '/index.php/api/createBill', $params);
+        $response = Http::asForm()
+            ->withOptions(['verify' => $verifySsl])
+            ->post($this->baseUrl . '/index.php/api/createBill', $params);
 
         Log::info('ToyyibPay API Response', [
             'status' => $response->status(),
@@ -151,12 +156,16 @@ class ToyyibPayService
      */
     public function checkBillStatus(string $billCode): array
     {
+        $verifySsl = filter_var(env('TOYYIBPAY_VERIFY_SSL', false), FILTER_VALIDATE_BOOLEAN);
+
         $params = [
             'userSecretKey' => $this->secretKey,
             'billCode' => $billCode,
         ];
 
-        $response = Http::asForm()->get($this->baseUrl . '/index.php/api/getBillTransactions', $params);
+        $response = Http::asForm()
+            ->withOptions(['verify' => $verifySsl])
+            ->get($this->baseUrl . '/index.php/api/getBillTransactions', $params);
 
         if ($response->successful()) {
             $data = $response->json();

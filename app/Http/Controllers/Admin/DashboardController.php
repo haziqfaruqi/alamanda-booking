@@ -6,13 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\User;
 use App\Models\Review;
+use App\Services\GoogleCalendarOAuth;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
     /**
      * Display the admin dashboard
      */
-    public function index()
+    public function index(Request $request, GoogleCalendarOAuth $oauth)
     {
         // Get KPI data
         $totalRevenue = Booking::where('payment_status', 'paid')->sum('total_price');
@@ -90,7 +92,16 @@ class DashboardController extends Controller
         $chartData2025 = $this->getYearlyData(2025);
         $chartData2026 = $this->getYearlyData(2026);
 
+        $calendarConfigured = $request->user()->can('manage-google-calendar') && $oauth->configured();
+        $calendarConnection = $calendarConfigured ? $oauth->connection() : null;
+        $pending = $calendarConfigured ? $request->session()->get(GoogleCalendarController::PENDING_KEY) : null;
+        $writableCalendars = $pending && $pending['user_id'] === $request->user()->id
+            && $pending['expires_at'] > time() ? $pending['calendars'] : [];
+
         return view('admin.alamanda_dashboard', compact(
+            'calendarConfigured',
+            'calendarConnection',
+            'writableCalendars',
             'totalRevenue',
             'totalBookings',
             'totalCustomers',

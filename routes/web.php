@@ -91,6 +91,14 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // Dashboard
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
+    Route::controller(App\Http\Controllers\Admin\GoogleCalendarController::class)
+        ->middleware('can:manage-google-calendar')
+        ->prefix('google-calendar')->name('google-calendar.')->group(function () {
+            Route::post('/connect', 'connect')->name('connect');
+            Route::get('/callback', 'callback')->name('callback');
+            Route::post('/select', 'select')->name('select');
+        });
+
     // Admin Management
     Route::get('/admin_dashboard', [App\Http\Controllers\Admin\AdminController::class, 'index'])->name('admins');
     Route::post('/admin_dashboard', [App\Http\Controllers\Admin\AdminController::class, 'store'])->name('admins.store');

@@ -35,6 +35,10 @@ return [
         'calendar_id' => env('GOOGLE_CALENDAR_ID'),
         'calendar_api_key' => env('GOOGLE_CALENDAR_API_KEY'),
         'calendar_json' => env('GOOGLE_CALENDAR_JSON'),
+        'calendar_client_id' => env('GOOGLE_CALENDAR_CLIENT_ID'),
+        'calendar_client_secret' => env('GOOGLE_CALENDAR_CLIENT_SECRET'),
+        'calendar_redirect_uri' => env('GOOGLE_CALENDAR_REDIRECT_URI'),
+        'calendar_ca_bundle' => env('GOOGLE_CALENDAR_CA_BUNDLE'),
     ],
 
     'toyyibpay' => [
